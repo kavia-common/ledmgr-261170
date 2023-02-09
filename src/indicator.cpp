@@ -56,11 +56,21 @@ static gboolean masterFlareCallbackFunction(gpointer data)
 	return false;
 }
 
-indicator::indicator(const std::string &name)
+indicator::indicator(const std::string &name): //CID:23384 - Uninitialized pointer field
+	m_pattern_ptr(nullptr),
+	m_pattern_repetitions(0),
+	m_sequence_read_offset(0),
+	m_preflare_brightness(0)
 {
 	m_name = name;
 	m_source_id = 0;
 	m_saved_properties.isValid = false;
+	m_saved_properties.state = STATE_STEADY_OFF; //CID:23384 - Uninitialized pointer field
+	m_saved_properties.pattern_ptr = nullptr;
+	m_saved_properties.pattern_repetitions = 0;
+	m_saved_properties.sequence_read_offset = 0;
+	m_saved_properties.intensity = 0;
+	m_saved_properties.color = 0;
 	pthread_mutexattr_t mutex_attribute;
 	REPORT_IF_UNEQUAL(0, pthread_mutexattr_init(&mutex_attribute));
 	REPORT_IF_UNEQUAL(0, pthread_mutexattr_settype(&mutex_attribute, PTHREAD_MUTEX_RECURSIVE));
@@ -304,7 +314,7 @@ int indicator::setState(indicatorState_t state)
 	}
 	m_state = state;
 	REPORT_IF_UNEQUAL(0, pthread_mutex_unlock(&m_mutex));
-	
+
 	if(STATE_STEADY_ON == state)
 	{
 		enableIndicator(true);
@@ -381,7 +391,20 @@ void indicator::restoreState(void)
 	if(m_saved_properties.isValid)
 	{
 		/*Stop whatever we're doing right now.*/
-		setState(STATE_STEADY_OFF);
+		INFO("state 0x%x\n", STATE_STEADY_OFF); //CID:136562 - Double lock
+
+		/*Cancel any blinking*/
+		if(STATE_BLINKING ==  m_state)
+		{
+			if(0 != m_source_id)
+			{
+				REPORT_IF_UNEQUAL(true, g_source_remove(m_source_id));
+				m_source_id = 0;
+				INFO("Cancelled previously started blink operation\n");
+			}
+		}
+		m_state = STATE_STEADY_OFF;
+                enableIndicator(false);
 
 		if(INVALID_COLOR != m_saved_properties.color)
 		{
