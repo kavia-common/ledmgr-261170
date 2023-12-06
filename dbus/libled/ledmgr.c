@@ -60,7 +60,7 @@ typedef struct ledRGBColor{
 
 /* Array of all colors and default RGB values */
 ledRGBColor g_ledColorVal[LED_MGR_COLOR_MAX] = {
-  {LED_MGR_COLOR_AMBER, 63, 255, 63, 153, 0, 0},
+  {LED_MGR_COLOR_AMBER, 66, 200, 20, 195, 0, 0},
   {LED_MGR_COLOR_WHITE, 65, 255, 85, 233, 85, 181},
   {LED_MGR_COLOR_RED, 255, 115, 0, 0, 0, 0},
   {LED_MGR_COLOR_GREEN, 0, 0, 255, 122, 0, 0},
