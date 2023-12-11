@@ -187,6 +187,8 @@ int main ()
     g_assert (introspection_data != NULL);
 
     LEDMGR_LOG_DEBUG("Start ledmgrmain\n");
+    ledmgr_init();
+
     id = g_bus_own_name (G_BUS_TYPE_SESSION,
                                 "control.light.LedManager",
                                 G_BUS_NAME_OWNER_FLAGS_NONE,
