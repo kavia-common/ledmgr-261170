@@ -101,6 +101,8 @@ export PATH="$PREFIX_FOLDER/bin:$PATH"
 function configure()
 {
     echo "Executing configure common code"
+    cd ${RDK_SOURCE_PATH}
+    cmake . -DRDK_PROJECT_ROOT_PATH=${RDK_PROJECT_ROOT_PATH} -DINCLUDE_DIR_PATH=${RDK_FSROOT_PATH}/usr/include -DLIB_PATH=${RDK_FSROOT_PATH}/usr/lib -DCMAKE_C_COMPILER=${RDK_TOOLCHAIN_PATH}/bin/arm-linux-gnueabihf-gcc -DCMAKE_CXX_COMPILER=${RDK_TOOLCHAIN_PATH}/bin/arm-linux-gnueabihf-g++
     true
 }
 
